@@ -9,6 +9,7 @@ const planificacion = {
   areas: ['Educación Ambiental', 'Ciencias Naturales', 'Ciencias Sociales'],
   ejes: ['Relaciones entre sociedades y naturaleza', 'La Tierra un Lugar en el Universo', 'Espacio y Sociedad'],
   hiloConductor: '¿Qué hace posible la vida en nuestro planeta y cuál es nuestra responsabilidad en su cuidado?',
+  ordenCuadro: ['hilo', 'recorte', 'objetivos', 'capacidades', 'contenidos'],
   recorte: 'El aire que respiramos en nuestro barrio, la atmósfera que compartimos en el planeta: ¿Cómo nuestras formas de vivir pueden transformarla?',
   capacidades: [
     {
