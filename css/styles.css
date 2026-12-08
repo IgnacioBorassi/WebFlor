@@ -1454,9 +1454,9 @@ html:has(.lector[open]) { overflow: hidden; }
 .carta-sobre__sello {
   left: 50%; top: 58%; z-index: 5; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
   display: grid !important; place-items: center;
-  background: radial-gradient(circle at 35% 30%, #db5a70, #a3263c 70%);
-  box-shadow: 0 4px 10px rgba(120, 20, 40, .35), inset 0 0 0 5px rgba(255, 255, 255, .12);
-  font-family: "Caveat", cursive; font-size: 2.3rem; font-weight: 700; color: #fbe3e7;
+  background: radial-gradient(circle at 35% 30%, #9b82ff, #5b3fd0 70%);
+  box-shadow: 0 4px 10px rgba(60, 30, 140, .35), inset 0 0 0 5px rgba(255, 255, 255, .12);
+  font-family: "Caveat", cursive; font-size: 2.3rem; font-weight: 700; color: #f0ebff;
   animation: sello 2s ease-in-out infinite; transition: opacity .3s, transform .3s;
 }
 @keyframes sello { 50% { transform: scale(1.07); } }
