@@ -1539,3 +1539,11 @@ html:has(.lector[open]) { overflow: hidden; }
   .carta-hoja__esquina { width: 44px; height: 44px; }
   .carta-hoja__giro:not(.is-dada-vuelta) > .letter:not(.letter--dorso) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%); }
 }
+/* Safari no siempre respeta backface-visibility cuando la carilla tiene hijos posicionados:
+   la cara que no se ve se oculta del todo, justo a mitad del giro (cuando la hoja está de canto) */
+.carta-hoja__giro > .letter { transition: visibility 0s .5s; }
+.carta-hoja__giro:not(.is-dada-vuelta) > .letter--dorso,
+.carta-hoja__giro.is-dada-vuelta > .letter:not(.letter--dorso) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .carta-hoja__giro > .letter { transition: none; }
+}
