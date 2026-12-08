@@ -918,17 +918,35 @@ html:has(.lector[open]) { overflow: hidden; }
    Carta personal
    ========================================================= */
 .letter {
-  max-width: 680px; margin: 0 auto;
-  background: var(--card); border-radius: 8px;
-  padding: clamp(2rem, 6vw, 4rem);
-  font-size: 1.15rem; line-height: 1.8;
-  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .3);
+  --renglon: 1.6em;
+  position: relative;
+  max-width: 920px; margin: 0 auto;
+  border-radius: 3px;
+  padding: calc(var(--renglon) * 2) clamp(1.5rem, 5vw, 4rem) calc(var(--renglon) * 2) clamp(3rem, 9vw, 6.5rem);
+  font-family: "Caveat", cursive; font-size: clamp(1.45rem, 2.4vw, 1.7rem); line-height: var(--renglon); color: #2a2a5a;
+  /* hoja rayada: un renglón por línea de texto */
+  background-color: #fffdf7;
+  background-image: linear-gradient(to bottom, transparent calc(100% - .3em), #c7d5ec calc(100% - .3em), #c7d5ec calc(100% - .3em + 1.5px), transparent calc(100% - .3em + 1.5px));
+  background-size: 100% var(--renglon);
+  background-origin: content-box;
+  background-clip: border-box;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 40px 80px -40px rgba(0, 0, 0, .3);
 }
+/* margen rojo y agujeros de la hoja */
+.letter::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: clamp(2.3rem, 7vw, 5rem); width: 1.5px;
+  background: #eaa1a8;
+}
+.letter::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: clamp(.7rem, 2.2vw, 1.6rem); width: 14px;
+  background: radial-gradient(circle at 7px 50%, #e9e7f1 6px, rgba(0, 0, 0, .12) 6.5px, transparent 7.5px) 0 0 / 14px 11rem repeat-y;
+}
+.letter p + p { margin-top: var(--renglon); }
 .letter.fade { transform: translateY(80px) rotate(-3deg); }
 .letter.fade.is-visible { transform: none; }
-.letter__to { font-weight: 800; font-size: 1.35rem; margin-bottom: 1.5rem; }
-.letter__sign { margin-top: 2.5rem; }
-.letter__sign strong { font-size: 1.6rem; font-weight: 900; }
+.letter__to { font-weight: 700; }
+.letter__sign { margin-top: calc(var(--renglon) * 2) !important; text-align: right; }
+.letter strong { font-weight: 700; }
 
 /* =========================================================
    Cierre oscuro: proyección + autoevaluación
@@ -1320,6 +1338,26 @@ html:has(.lector[open]) { overflow: hidden; }
 }
 .proyector__texto { opacity: 0; filter: blur(6px); transition: opacity .8s .55s, filter .8s .55s; }
 .proyector.is-encendido .proyector__texto { opacity: 1; filter: none; }
+.proyector__tela { transition: background-color .6s; }
+.proyector:not(.is-encendido) .proyector__tela { background: #ece8f3; }
+/* Aviso en la pantalla apagada */
+.proyector__aviso {
+  position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: .6rem;
+  padding: 2rem; text-align: center; font-size: clamp(1.1rem, 2vw, 1.45rem); font-weight: 800; color: #6f6585;
+  transition: opacity .4s;
+}
+.proyector.is-encendido .proyector__aviso { opacity: 0; pointer-events: none; }
+.proyector__flecha { font-size: 1.6em; line-height: 1; animation: senalar 1.2s ease-in-out infinite alternate; }
+@keyframes senalar { to { transform: translateX(-10px); } }
+/* El botón: todo el proyector se puede apretar; abajo, una lucecita y la palabra Encender / Apagar */
+.proyector__boton {
+  position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; align-items: center; gap: .8rem;
+  padding: .6rem; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; border-radius: 18px;
+}
+.proyector__boton:focus-visible { outline: 3px solid var(--destacado); outline-offset: 4px; }
+.proyector__boton:hover .proyector__aparato { transform: translateY(-3px); }
+.proyector__aparato { transition: transform .2s; }
+.proyector:not(.is-encendido) .proyector__lente { fill: #d9d4e2; filter: none; }
 .proyector__texto p { font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.7; color: var(--ink); text-align: justify; hyphens: auto; }
 .proyector__texto p + p { margin-top: 1.1rem; }
 .proyector__texto strong { color: var(--destacado); font-weight: 800; }
@@ -1330,21 +1368,46 @@ html:has(.lector[open]) { overflow: hidden; }
 .proyector__rollo circle:first-child { fill: #fff; stroke: #2b2140; stroke-width: 4; }
 .proyector__rollo path { stroke: #2b2140; stroke-width: 3.5; stroke-linecap: round; }
 .proyector__eje { fill: #2b2140; }
-.proyector__rollo { animation: rollo 3.2s linear infinite; }
+.proyector__rollo { animation: rollo 3.2s linear infinite paused; }
+.proyector.is-encendido .proyector__rollo { animation-play-state: running; }
 .proyector__rollo + .proyector__rollo { animation-duration: 2.4s; }
 @keyframes rollo { to { transform: rotate(360deg); } }
 .proyector__cinta { fill: none; stroke: #2b2140; stroke-width: 3; }
 .proyector__cuerpo { fill: var(--destacado); stroke: #2b2140; stroke-width: 4; }
 .proyector__rejilla { fill: color-mix(in srgb, var(--destacado) 60%, #2b2140); }
-.proyector__perilla { fill: #ffd166; stroke: #2b2140; stroke-width: 3; }
+.proyector__perilla { fill: #ff5d6c; stroke: #2b2140; stroke-width: 3; transition: fill .3s; }
+/* Luz de estado sobre el proyector: roja titilando si está apagado, verde si está prendido */
+.proyector__halo { fill: #ff5d6c; transform-box: fill-box; transform-origin: center; animation: halo 1.4s ease-out infinite; }
+@keyframes halo { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+.proyector.is-encendido .proyector__perilla { fill: #6ee7a0; filter: drop-shadow(0 0 5px #6ee7a0); }
+.proyector.is-encendido .proyector__halo { animation: none; opacity: 0; }
+.proyector__power { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.proyector__boton:hover .proyector__perilla { stroke-width: 4; }
 .proyector__pata { fill: #2b2140; }
 .proyector__lente { fill: #fff3c4; stroke: #2b2140; stroke-width: 3.5; filter: drop-shadow(0 0 10px #ffd166); }
+.proyector__tubo { fill: #2b2140; }
+
+/* En pantallas anchas, visto de costado: el proyector a la izquierda y el haz cruzando hasta la pantalla */
+@media (min-width: 801px) {
+  /* La pantalla queda centrada en la página; el proyector, en el margen izquierdo */
+  .proyector { max-width: 1400px; margin-inline: auto; }
+  .proyector__escena { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 720px) 1fr; align-items: center; gap: 0; }
+  .proyector__pantalla { grid-column: 2; grid-row: 1; width: 100%; }
+  .proyector__boton { grid-column: 1; grid-row: 1; justify-self: start; }
+  .proyector__aparato { width: clamp(150px, 13vw, 210px); }
+  .proyector__texto p { font-size: clamp(.95rem, 1.2vw, 1.08rem); }
+}
 
 @media (max-width: 800px) {
   .proyector__escena { gap: 2.5rem; }
   .proyector__barra { width: calc(100% + 14px); height: 12px; }
   .proyector__texto p { font-size: .95rem; line-height: 1.6; text-align: left; }
-  .proyector__aparato { width: 110px; }
+  .proyector__aparato { width: 150px; }
+  .proyector__flecha { transform: rotate(-90deg); animation: none; }
+  .proyector__aviso { flex-direction: column-reverse; }
+  /* Apagada, la pantalla está casi enrollada (así el botón queda cerca); al prender se desenrolla */
+  .proyector__texto { max-height: 5000px; overflow: hidden; transition: opacity .8s .55s, filter .8s .55s, max-height 1.4s ease-in; }
+  .proyector:not(.is-encendido) .proyector__texto { max-height: 34vh; transition: opacity .3s, filter .3s, max-height .6s; }
 }
 @media (prefers-reduced-motion: reduce) {
   .proyector__rollo, .proyector__polvo circle { animation: none; }
@@ -1361,3 +1424,118 @@ html:has(.lector[open]) { overflow: hidden; }
 }
 .montana__huella:hover { background: var(--c, var(--destacado)); color: #fff; }
 .montana__huella[hidden] { display: none; }
+
+/* =========================================================
+   Carta en un sobre: sobre cerrado con sello de lacre; al tocarlo se abre,
+   sale la hoja y queda la carta en dos carillas (se da vuelta la hoja)
+   ========================================================= */
+.carta-sobre { position: relative; }
+.carta-sobre__sobre {
+  position: relative; display: block; width: min(600px, 100%); aspect-ratio: 3 / 2; margin: clamp(5rem, 16vw, 10rem) auto 0;
+  padding: 0; border: 0; background: none; cursor: pointer; perspective: 1400px;
+  transition: opacity .38s, transform .38s;
+}
+.carta-sobre__sobre > span { position: absolute; display: block; }
+.carta-sobre__fondo { inset: 0; border-radius: 8px; background: #e3d8c5; box-shadow: 0 30px 60px -30px rgba(43, 33, 64, .45); }
+.carta-sobre__papel {
+  left: 7%; right: 7%; top: 6%; height: 84%; z-index: 2; border-radius: 3px;
+  background: #fffdf7 linear-gradient(transparent calc(100% - 1px), #d5def0 0) 0 1.4rem / 100% 1.6rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+  font-family: "Caveat", cursive; font-size: 1.3rem; color: #2a2a5a; text-align: left; padding: 1.3rem 1.5rem;
+  transition: transform .9s cubic-bezier(.3, .7, .3, 1);
+}
+.carta-sobre__frente { inset: 0; z-index: 3; border-radius: 8px; background: #f3ebdd; clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%); }
+.carta-sobre__lados { inset: 0; z-index: 3; border-radius: 8px; background: #ebe1cf; clip-path: polygon(0 100%, 50% 46%, 100% 100%); }
+.carta-sobre__solapa {
+  left: 0; right: 0; top: 0; height: 58%; z-index: 4; background: #e9dcc6;
+  clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0;
+  transition: transform .6s cubic-bezier(.5, 0, .3, 1), z-index 0s .3s;
+}
+.carta-sobre__sello {
+  left: 50%; top: 58%; z-index: 5; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+  display: grid !important; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #db5a70, #a3263c 70%);
+  box-shadow: 0 4px 10px rgba(120, 20, 40, .35), inset 0 0 0 5px rgba(255, 255, 255, .12);
+  font-family: "Caveat", cursive; font-size: 2.3rem; font-weight: 700; color: #fbe3e7;
+  animation: sello 2s ease-in-out infinite; transition: opacity .3s, transform .3s;
+}
+@keyframes sello { 50% { transform: scale(1.07); } }
+.carta-sobre__sobre:hover .carta-sobre__sello { animation-play-state: paused; transform: scale(1.1); }
+.carta-sobre__sobre:focus-visible { outline: 3px solid var(--destacado); outline-offset: 8px; border-radius: 10px; }
+.carta-sobre__ayuda { margin-top: 1.2rem; text-align: center; font-size: .95rem; font-weight: 700; color: var(--ink-2); transition: opacity .3s; }
+
+/* Abriéndose */
+.carta-sobre.is-abriendo .carta-sobre__solapa { transform: rotateX(180deg); z-index: 1; }
+.carta-sobre.is-abriendo .carta-sobre__sello { opacity: 0; transform: scale(1.4); animation: none; }
+.carta-sobre.is-abriendo .carta-sobre__ayuda { opacity: 0; }
+.carta-sobre.is-saliendo .carta-sobre__papel { transform: translateY(-58%); }
+.carta-sobre.is-yendo .carta-sobre__sobre { opacity: 0; transform: translateY(40px) scale(.96); }
+.carta-sobre.is-abierta .carta-sobre__sobre, .carta-sobre.is-abierta .carta-sobre__ayuda { display: none; }
+
+/* La hoja con sus dos carillas */
+.carta-hoja { display: none; perspective: 2600px; }
+.carta-sobre.is-abierta .carta-hoja { display: block; animation: hoja-sale .9s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes hoja-sale { from { opacity: 0; transform: translateY(60px) scale(.9); } }
+.carta-hoja__giro { display: grid; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.6, .05, .3, 1); }
+.carta-hoja__giro.is-dada-vuelta { transform: rotateY(180deg); }
+.carta-hoja__giro > .letter { grid-area: 1 / 1; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.letter--dorso { transform: rotateY(180deg); }
+/* En el dorso de la hoja, el margen y los agujeros quedan del otro lado */
+.letter--dorso { padding-left: clamp(1.5rem, 5vw, 4rem); padding-right: clamp(3rem, 9vw, 6.5rem); }
+.letter--dorso::before { left: auto; right: clamp(2.3rem, 7vw, 5rem); }
+.letter--dorso::after { left: auto; right: clamp(.7rem, 2.2vw, 1.6rem); }
+/* Más chica, así la hoja se llena */
+.carta-hoja { position: relative; max-width: 780px; margin-inline: auto; }
+.carta-hoja .letter { font-size: clamp(1.25rem, 1.9vw, 1.45rem); }
+.carta-hoja__giro.is-midiendo > .letter { align-self: start; }
+.carta-hoja .letter > :not(.letter__trasluz) { position: relative; z-index: 1; }
+/* Lo escrito del otro lado se transparenta, espejado, como en una hoja de verdad */
+.letter__trasluz {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  padding-left: clamp(1.5rem, 5vw, 4rem); padding-right: clamp(3rem, 9vw, 6.5rem);
+  padding-top: calc(var(--renglon) * 2);
+  transform: scaleX(-1); color: #2a2a5a; opacity: .09; filter: blur(.4px);
+}
+.letter__trasluz--dorso { padding-left: clamp(3rem, 9vw, 6.5rem); padding-right: clamp(1.5rem, 5vw, 4rem); }
+.letter__trasluz p + p { margin-top: var(--renglon); }
+.letter__sigue { margin-top: 0 !important; }
+/* Esquinita doblada abajo a la derecha: invita a dar vuelta la hoja */
+.carta-hoja__giro:not(.is-dada-vuelta) > .letter:not(.letter--dorso) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 64px), calc(100% - 64px) 100%, 0 100%); }
+.carta-hoja__esquina {
+  position: absolute; right: 0; bottom: 0; z-index: 3; width: 64px; height: 64px; padding: 0; border: 0; cursor: pointer;
+  background: linear-gradient(315deg, transparent 50%, #efe9da 50%, #f7f2e6 75%, #e4dcc9);
+  filter: drop-shadow(-3px -3px 4px rgba(43, 33, 64, .18)); border-radius: 0 0 0 6px;
+  transition: opacity .3s;
+  animation: esquina 2.4s ease-in-out infinite;
+}
+@keyframes esquina { 50% { filter: drop-shadow(-6px -6px 8px rgba(43, 33, 64, .35)); } }
+.carta-hoja__esquina:hover { animation: none; filter: drop-shadow(-7px -7px 9px rgba(43, 33, 64, .4)); }
+.carta-sobre.is-dada-vuelta .carta-hoja__esquina { opacity: 0; pointer-events: none; }
+.carta-sobre.is-dada-vuelta .carta-hoja__giro > .letter:not(.letter--dorso) { clip-path: none; }
+.letter__girar { font-size: .95rem; }
+.letter:not(.letter--dorso) .letter__girar { background: #2a2a5a; color: #fff; border-color: #2a2a5a; }
+.letter:not(.letter--dorso) .letter__girar:hover { background: #3c3c78; }
+/* El pie (número de carilla y botón) siempre abajo de todo */
+.carta-hoja__giro > .letter { display: flex; flex-direction: column; }
+.carta-hoja__giro .letter__pie { margin-top: auto; padding-top: var(--renglon); }
+.letter__pie { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: var(--renglon); }
+.letter__pagina { font-size: 1.1rem; color: #8a86a6; }
+.letter__girar {
+  margin-left: auto; padding: .45rem 1rem; border: 1.5px solid rgba(42, 42, 90, .25); border-radius: 999px; background: #fffdf7;
+  font-family: var(--font); font-size: .9rem; font-weight: 800; color: #2a2a5a; cursor: pointer; transition: background .2s, border-color .2s;
+}
+.letter__girar:hover { background: #f1eefb; border-color: rgba(42, 42, 90, .5); }
+@media (prefers-reduced-motion: reduce) {
+  .carta-sobre__sello { animation: none; }
+  .carta-hoja__giro, .carta-sobre__papel, .carta-sobre__solapa, .carta-sobre__sobre { transition: none; }
+  .carta-sobre.is-abierta .carta-hoja { animation: none; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.letter__pagina, .letter__girar { white-space: nowrap; }
+@media (max-width: 600px) {
+  .letter__girar { font-size: .8rem; padding: .35rem .75rem; }
+  .letter__pagina { font-size: .95rem; }
+  .carta-hoja__esquina { width: 44px; height: 44px; }
+  .carta-hoja__giro:not(.is-dada-vuelta) > .letter:not(.letter--dorso) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%); }
+}

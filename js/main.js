@@ -479,31 +479,199 @@ function crearProyector(raiz) {
     const lx = l.left + l.width / 2 - e.left;
     const ly = l.top + l.height / 2 - e.top;
     const izq = t.left - e.left, der = t.right - e.left, arr = t.top - e.top, abj = t.bottom - e.top;
-    const puntos = `${lx - 6},${ly} ${izq},${abj} ${izq},${arr} ${der},${arr} ${der},${abj} ${lx + 6},${ly}`;
+    const deCostado = l.right <= t.left + 1; // pantallas anchas: el proyector a la izquierda de la pantalla
+    const puntos = deCostado
+      ? `${lx},${ly - 8} ${izq},${arr} ${izq},${abj} ${lx},${ly + 8}`
+      : `${lx - 6},${ly} ${izq},${abj} ${izq},${arr} ${der},${arr} ${der},${abj} ${lx + 6},${ly}`;
     formas.forEach((f) => f.setAttribute('points', puntos));
     degradado.setAttribute('x1', lx); degradado.setAttribute('y1', ly);
-    degradado.setAttribute('x2', lx); degradado.setAttribute('y2', abj);
+    degradado.setAttribute('x2', deCostado ? izq : lx); degradado.setAttribute('y2', deCostado ? ly : abj);
     // Las motitas, repartidas dentro del haz (entre la lente y la pantalla)
     motas.forEach((c, i) => {
       const f = (i * 0.618) % 1;
-      const y = abj + (ly - abj) * (0.1 + 0.85 * ((i * 0.37) % 1));
-      const ancho = (der - izq) * ((ly - y) / (ly - abj));
-      c.setAttribute('cx', (lx + (f - 0.5) * ancho * 0.9).toFixed(1));
-      c.setAttribute('cy', y.toFixed(1));
+      const g = 0.1 + 0.85 * ((i * 0.37) % 1); // qué tan lejos de la lente
+      if (deCostado) {
+        const x = lx + (izq - lx) * g;
+        const alto = (abj - arr) * g;
+        const centro = ly + ((arr + abj) / 2 - ly) * g;
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', (centro + (f - 0.5) * alto * 0.9).toFixed(1));
+      } else {
+        const y = abj + (ly - abj) * g;
+        const ancho = (der - izq) * ((ly - y) / (ly - abj));
+        c.setAttribute('cx', (lx + (f - 0.5) * ancho * 0.9).toFixed(1));
+        c.setAttribute('cy', y.toFixed(1));
+      }
     });
   }
 
   addEventListener('resize', dibujarHaz);
   new ResizeObserver(dibujarHaz).observe(tela);
   dibujarHaz();
-  // Se enciende una sola vez, cuando la pantalla entra en vista
-  new IntersectionObserver((entradas, obs) => {
-    if (!entradas[0].isIntersecting) return;
-    raiz.classList.add('is-encendido');
-    obs.disconnect();
-  }, { threshold: 0.15 }).observe(tela);
+  // Se prende y se apaga con el botón del proyector
+  const boton = raiz.querySelector('.proyector__boton');
+  const accion = raiz.querySelector('.proyector__accion');
+  boton.addEventListener('click', () => {
+    const prendido = raiz.classList.toggle('is-encendido');
+    boton.setAttribute('aria-pressed', String(prendido));
+    accion.textContent = prendido ? 'Apagar el proyector' : 'Encender el proyector';
+    if (prendido) dibujarHaz();
+  });
 }
 crearProyector(document.getElementById('proyector'));
+
+// =========================================================
+// Carta: llega en un sobre cerrado con un sello de lacre. Al tocarlo se abre la solapa,
+// sale la hoja y queda la carta para leer, escrita en dos carillas (se da vuelta la hoja).
+// =========================================================
+function cartaEnSobre(carta) {
+  if (!carta) return;
+  carta.classList.remove('fade');
+
+  // Dos carillas: se corta en el párrafo que deja las dos mitades más parejas
+  const parrafos = [...carta.children];
+  const total = parrafos.reduce((n, p) => n + p.textContent.length, 0);
+  let acum = 0, corte = parrafos.length - 1, mejor = Infinity;
+  parrafos.forEach((p, i) => {
+    acum += p.textContent.length;
+    if (Math.abs(acum - total / 2) < mejor) { mejor = Math.abs(acum - total / 2); corte = i + 1; }
+  });
+  const dorso = document.createElement('article');
+  dorso.className = 'letter letter--dorso';
+  parrafos.slice(corte).forEach((p) => dorso.appendChild(p));
+  const pie = (texto, num) => {
+    const div = document.createElement('div');
+    div.className = 'letter__pie';
+    div.innerHTML = `<span class="letter__pagina">${num} / 2</span><button class="letter__girar" type="button">${texto}</button>`;
+    return div;
+  };
+  carta.appendChild(pie('Seguí leyendo atrás <span aria-hidden="true">↻</span>', 1));
+  dorso.appendChild(pie('<span aria-hidden="true">↺</span> Volver a la primera carilla', 2));
+
+  const lugar = document.createElement('div');
+  lugar.className = 'carta-sobre';
+  lugar.innerHTML = `
+    <button class="carta-sobre__sobre" type="button" aria-label="Abrir la carta">
+      <span class="carta-sobre__fondo"></span>
+      <span class="carta-sobre__papel"><span>Estimado comité evaluador:</span></span>
+      <span class="carta-sobre__frente"></span>
+      <span class="carta-sobre__lados"></span>
+      <span class="carta-sobre__solapa"></span>
+      <span class="carta-sobre__sello" aria-hidden="true">F</span>
+    </button>
+    <p class="carta-sobre__ayuda">Tocá el sello para abrir la carta</p>
+    <div class="carta-hoja"><div class="carta-hoja__giro"></div><button class="carta-hoja__esquina" type="button" aria-hidden="true" tabindex="-1"></button></div>`;
+  carta.before(lugar);
+  const giro = lugar.querySelector('.carta-hoja__giro');
+  giro.append(carta, dorso);
+  dorso.inert = true;
+
+  const sobre = lugar.querySelector('.carta-sobre__sobre');
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, sinAnimaciones ? 0 : ms));
+  sobre.addEventListener('click', async () => {
+    if (lugar.classList.contains('is-abriendo')) return;
+    lugar.classList.add('is-abriendo');      // se levanta la solapa y se rompe el sello
+    await espera(650);
+    lugar.classList.add('is-saliendo');      // sale la hoja
+    await espera(900);
+    lugar.classList.add('is-yendo');         // el sobre se va
+    await espera(380);
+    lugar.classList.add('is-abierta');       // queda la carta para leer
+    repartir();
+    carta.querySelector('.letter__girar').focus({ preventScroll: true });
+  }, { once: false });
+
+  // Reparte los párrafos entre las dos carillas para que queden del mismo alto (midiendo de verdad),
+  // y en cada carilla se transparenta, al revés y muy suave, lo que está escrito del otro lado.
+  const cuerpo = parrafos;
+  const pieFrente = carta.querySelector('.letter__pie');
+  const pieDorso = dorso.querySelector('.letter__pie');
+  // Copia del párrafo con solo el texto entre dos posiciones (respeta las negritas)
+  function recortar(p, desde, hasta) {
+    const copia = p.cloneNode(true);
+    const ubicar = (pos) => {
+      const tw = document.createTreeWalker(copia, NodeFilter.SHOW_TEXT);
+      let n, acum = 0;
+      while ((n = tw.nextNode())) { if (acum + n.length >= pos) return [n, pos - acum]; acum += n.length; }
+      return [copia, copia.childNodes.length];
+    };
+    const r = document.createRange();
+    r.setStart(copia, 0); r.setEnd(...ubicar(desde)); r.deleteContents();
+    const r2 = document.createRange();
+    r2.setStart(...ubicar(hasta - desde)); r2.setEnd(copia, copia.childNodes.length); r2.deleteContents();
+    copia.normalize();
+    if (copia.firstChild?.nodeType === 3) copia.firstChild.textContent = copia.firstChild.textContent.replace(/^\s+/, '');
+    return copia;
+  }
+  let partes = null; // las dos mitades del párrafo partido (para volver a armarlo al recalcular)
+  function repartir() {
+    if (!lugar.classList.contains('is-abierta')) return;
+    if (partes) { partes.a.replaceWith(partes.original); partes.b.remove(); partes = null; }
+    lugar.querySelectorAll('.letter__trasluz').forEach((t) => t.remove());
+    giro.classList.add('is-midiendo');
+    let mejorK = corte, mejorAlto = Infinity;
+    for (let k = 1; k < cuerpo.length; k++) {
+      cuerpo.forEach((p, i) => (i < k ? carta.insertBefore(p, pieFrente) : dorso.insertBefore(p, pieDorso)));
+      const alto = Math.max(carta.offsetHeight, dorso.offsetHeight);
+      if (alto < mejorAlto) { mejorAlto = alto; mejorK = k; }
+    }
+    cuerpo.forEach((p, i) => (i < mejorK ? carta.insertBefore(p, pieFrente) : dorso.insertBefore(p, pieDorso)));
+    // Como en una carta de verdad, el párrafo del corte sigue del otro lado: se parte por palabras
+    // para que las dos carillas queden llenas.
+    if (dorso.offsetHeight > carta.offsetHeight && mejorK < cuerpo.length - 1) {
+      carta.insertBefore(cuerpo[mejorK], pieFrente); // el frente se lleva un párrafo más y se parte ese
+      mejorK += 1;
+    }
+    const partido = cuerpo[mejorK - 1];
+    if (partido && !partido.classList.contains('letter__to') && !partido.classList.contains('letter__sign')) {
+      const texto = partido.textContent;
+      const cortes = [...texto.matchAll(/\s+/g)].map((m) => m.index);
+      const mitad = (n) => [recortar(partido, 0, n), recortar(partido, n, texto.length)];
+      let lo = 0, hi = cortes.length - 1, elegido = null;
+      while (lo <= hi) {
+        const m = (lo + hi) >> 1;
+        const [a, b] = mitad(cortes[m]);
+        partido.replaceWith(a); dorso.insertBefore(b, dorso.firstChild);
+        const alto = Math.max(carta.offsetHeight, dorso.offsetHeight);
+        const frenteMasAlto = carta.offsetHeight > dorso.offsetHeight;
+        a.replaceWith(partido); b.remove();
+        if (alto <= mejorAlto) { mejorAlto = alto; elegido = cortes[m]; }
+        if (frenteMasAlto) hi = m - 1; else lo = m + 1;
+      }
+      if (elegido !== null) {
+        const [a, b] = mitad(elegido);
+        b.classList.add('letter__sigue');
+        partido.replaceWith(a); dorso.insertBefore(b, dorso.firstChild);
+        partes = { original: partido, a, b };
+      }
+    }
+    giro.classList.remove('is-midiendo');
+    [[carta, dorso], [dorso, carta]].forEach(([cara, otra]) => {
+      const trasluz = document.createElement('div');
+      trasluz.className = `letter__trasluz${cara === dorso ? ' letter__trasluz--dorso' : ''}`;
+      trasluz.setAttribute('aria-hidden', 'true');
+      [...otra.children].filter((n) => n.tagName === 'P').forEach((p) => trasluz.appendChild(p.cloneNode(true)));
+      cara.prepend(trasluz);
+    });
+  }
+  let anchoPrevio = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== anchoPrevio) { anchoPrevio = innerWidth; repartir(); } });
+
+  // Dar vuelta la hoja (con el botón o con la esquinita doblada)
+  lugar.querySelector('.carta-hoja__esquina').addEventListener('click', () => carta.querySelector('.letter__girar').click());
+  giro.addEventListener('click', (e) => {
+    if (!e.target.closest('.letter__girar')) return;
+    const vuelta = giro.classList.toggle('is-dada-vuelta');
+    lugar.classList.toggle('is-dada-vuelta', vuelta);
+    carta.inert = vuelta;
+    dorso.inert = !vuelta;
+    const arriba = lugar.querySelector('.carta-hoja').getBoundingClientRect().top;
+    if (arriba < 0) scrollBy({ top: arriba - 100, behavior: sinAnimaciones ? 'auto' : 'smooth' });
+    (vuelta ? dorso : carta).querySelector('.letter__girar').focus({ preventScroll: true });
+  });
+}
+cartaEnSobre(document.querySelector('#carta .letter'));
+
 
 // =========================================================
 // Construcción de identidad docente AIE: tarjetas compactas que abren

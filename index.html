@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#7b5cf0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=195">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=211">
 </head>
 <body>
 
@@ -513,10 +513,11 @@
     </div>
 
     <!-- ===================== PROYECCIÓN PROFESIONAL =====================
-         Un proyector antiguo proyecta el texto en una pantalla; se enciende al llegar a la sección -->
+         Un proyector antiguo, visto de costado, proyecta el texto en una pantalla; se enciende al llegar a la sección -->
     <div class="chapter" id="proyeccion">
       <section class="block proyeccion">
         <div class="chapter-head chapter-head--center fade">
+          <svg class="garabato  fade" viewBox="0 0 100 80" aria-hidden="true"><g><path pathLength="1" d="M16 54 L64 26 L71 38 L23 66 Z"/><path pathLength="1" d="M8 60 L16 55 L21 63 L13 68 Z"/><path pathLength="1" d="M44 49 L32 77 M44 49 L56 77 M44 49 V77"/></g><g class="garabato__acento"><path pathLength="1" d="M84 6 V22 M76 14 H92"/><path pathLength="1" d="M90 32 V40 M86 36 H94"/><path pathLength="1" d="M74 28 L78 30"/></g></svg>
           <span class="chapter-num">06</span>
           <h2>Proyección profesional</h2>
         </div>
@@ -535,8 +536,9 @@
             </svg>
             <div class="proyector__pantalla">
               <span class="proyector__barra" aria-hidden="true"></span>
-              <div class="proyector__tela" aria-live="polite">
-                <div class="proyector__texto">
+              <div class="proyector__tela">
+                <p class="proyector__aviso"><span class="proyector__flecha" aria-hidden="true">←</span> Apretá el botón del proyector para ver la proyección</p>
+                <div class="proyector__texto" id="proyectorTexto">
                   <p>Mi deseo de seguir aprendiendo no termina con la finalización del Profesorado de Educación Primaria. Durante los próximos años, me propongo continuar ejerciendo la docencia y complementar mi experiencia en el aula con nuevos espacios de formación académica.</p>
                   <p>Uno de mis principales objetivos es realizar la <strong>Diplomatura en Enseñanza de la Matemática</strong> en la UCA. Desde chica disfruté mucho de esta área y considero fundamental seguir formándome en su enseñanza, ampliando mis herramientas didácticas para enriquecer mis propuestas de aprendizaje y favorecer el desarrollo del pensamiento matemático de mis alumnos. También deseo continuar mi formación a través de la <strong>Licenciatura en Educación Inclusiva y Efectiva</strong> en la UCA. Me interesa ampliar mi mirada sobre la educación más allá de lo que sucede dentro del aula, profundizando en la investigación educativa, la innovación pedagógica y los desafíos del sistema educativo actual.</p>
                   <p>Otro campo que me apasiona es el de las <strong>neurociencias y el neurodesarrollo</strong>, porque me entusiasma comprender cómo funciona el cerebro y cómo se construyen los aprendizajes a lo largo de la vida. Considero que profundizar en estos conocimientos puede ayudarme a comprender mejor los procesos de aprendizaje de mis alumnos y orientar mis decisiones pedagógicas. Por eso, me comprometo a mantenerme actualizada sobre los avances científicos en este campo mediante la lectura y la participación en espacios de formación.</p>
@@ -546,17 +548,23 @@
               </div>
               <span class="proyector__manija" aria-hidden="true"></span>
             </div>
-            <svg class="proyector__aparato" viewBox="0 0 200 150" aria-hidden="true">
+            <button class="proyector__boton" type="button" aria-pressed="false" aria-controls="proyectorTexto">
+            <svg class="proyector__aparato" viewBox="0 0 215 150" aria-hidden="true">
               <g class="proyector__rollo" style="transform-origin: 62px 44px"><circle cx="62" cy="44" r="34"/><circle class="proyector__eje" cx="62" cy="44" r="6"/><path d="M62 16 V30 M62 58 V72 M34 44 H48 M76 44 H90 M42 24 L52 34 M72 54 L82 64 M82 24 L72 34 M52 54 L42 64"/></g>
               <g class="proyector__rollo" style="transform-origin: 138px 50px"><circle cx="138" cy="50" r="28"/><circle class="proyector__eje" cx="138" cy="50" r="5"/><path d="M138 27 V39 M138 61 V73 M115 50 H127 M149 50 H161 M122 34 L130 42 M146 58 L154 66 M154 34 L146 42 M130 58 L122 66"/></g>
               <path class="proyector__cinta" d="M62 78 Q100 96 138 78"/>
               <rect class="proyector__cuerpo" x="30" y="84" width="140" height="50" rx="12"/>
               <rect class="proyector__rejilla" x="44" y="98" width="38" height="22" rx="4"/>
-              <circle class="proyector__perilla" cx="150" cy="109" r="7"/>
+              <circle class="proyector__halo" cx="138" cy="109" r="15"/>
+              <circle class="proyector__perilla" cx="138" cy="109" r="15"/>
+              <path class="proyector__power" d="M132.5 102.5 A8 8 0 1 0 143.5 102.5 M138 98 V108"/>
               <rect class="proyector__pata" x="44" y="134" width="14" height="10" rx="3"/>
               <rect class="proyector__pata" x="142" y="134" width="14" height="10" rx="3"/>
-              <ellipse class="proyector__lente" cx="100" cy="86" rx="15" ry="7"/>
+              <rect class="proyector__tubo" x="168" y="99" width="26" height="20" rx="3"/>
+              <ellipse class="proyector__lente" cx="196" cy="109" rx="6" ry="13"/>
             </svg>
+              <span class="sr-only proyector__accion">Encender el proyector</span>
+            </button>
           </div>
         </div>
       </section>
@@ -603,8 +611,8 @@
 
   </main>
 
-  <script src="js/datos.js?v=195"></script>
-  <script src="js/comun.js?v=195"></script>
-  <script src="js/main.js?v=195"></script>
+  <script src="js/datos.js?v=211"></script>
+  <script src="js/comun.js?v=211"></script>
+  <script src="js/main.js?v=211"></script>
 </body>
 </html>
