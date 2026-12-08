@@ -147,7 +147,7 @@ function crearRuta(rutaEl, paradas, prefijo) {
           </button>
           <div class="ruta__desc" id="${prefijo}parada-${i}" inert>
             <div class="ruta__desc-contenido">
-              <p>${esc(t.texto)}</p>
+              <p>${conNegritas(t.texto)}</p>
               ${t.huella ? `<a class="ruta__huella" href="#huella-${t.huella}">${HUELLITAS} Ver huella de aprendizaje</a>` : ''}
             </div>
           </div>
@@ -797,9 +797,9 @@ const fotoHuella = (f, clase = '') => `
 const momentoHTML = (m) => `
   <li class="momento">
     ${m.titulo ? `<h5 class="momento__titulo">${esc(m.titulo)}</h5>` : ''}
-    ${(m.texto || []).map((t) => `<p>${esc(t)}</p>`).join('')}
-    ${m.destacado ? `<blockquote class="momento__destacado">${esc(m.destacado)}</blockquote>` : ''}
-    ${m.textoFinal ? `<p>${esc(m.textoFinal)}</p>` : ''}
+    ${(m.texto || []).map((t) => `<p>${conNegritas(t)}</p>`).join('')}
+    ${m.destacado ? `<blockquote class="momento__destacado">${conNegritas(m.destacado)}</blockquote>` : ''}
+    ${m.textoFinal ? `<p>${conNegritas(m.textoFinal)}</p>` : ''}
     ${m.preguntas ? `<ul class="momento__preguntas">${m.preguntas.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
     ${m.fotos ? `<div class="momento__fotos${m.grande ? ' momento__fotos--grande' : ''}">${m.fotos.map((f) => fotoHuella(f)).join('')}</div>` : ''}
     ${m.pie ? `<p class="momento__pie">${esc(m.pie)}</p>` : ''}
@@ -807,7 +807,7 @@ const momentoHTML = (m) => `
       <div class="paso">
         <span class="paso__nombre"><span>${k + 1}</span>${esc(p.nombre)}</span>
         ${fotoHuella(p.foto)}
-        <p>${esc(p.texto)}</p>
+        <p>${conNegritas(p.texto)}</p>
       </div>`).join('')}</div>` : ''}
   </li>`;
 
