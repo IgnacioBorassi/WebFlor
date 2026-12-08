@@ -448,6 +448,64 @@ crearMontana(document.getElementById('montana'), primerCiclo.trayectoria);
 
 
 // =========================================================
+// Proyección profesional: un proyector antiguo proyecta el texto en una pantalla.
+// Se enciende al llegar a la sección. El haz de luz va de la lente a la tela.
+// =========================================================
+function crearProyector(raiz) {
+  if (!raiz) return;
+  const escena = raiz.querySelector('.proyector__escena');
+  const tela = raiz.querySelector('.proyector__tela');
+  const lente = raiz.querySelector('.proyector__lente');
+  const formas = raiz.querySelectorAll('.proyector__haz-forma');
+  const degradado = raiz.querySelector('#hazLuz');
+  const polvo = raiz.querySelector('.proyector__polvo');
+
+  // Motitas de polvo flotando en la luz
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('r', (Math.random() * 1.6 + 0.8).toFixed(1));
+    c.style.setProperty('--t', `${(6 + Math.random() * 8).toFixed(1)}s`);
+    c.style.setProperty('--dx', `${Math.round(Math.random() * 50 - 25)}px`);
+    c.style.setProperty('--dy', `${Math.round(Math.random() * -60)}px`);
+    c.style.animationDelay = `${(-Math.random() * 8).toFixed(1)}s`;
+    polvo.appendChild(c);
+  }
+  const motas = [...polvo.children];
+
+  function dibujarHaz() {
+    const e = escena.getBoundingClientRect();
+    const t = tela.getBoundingClientRect();
+    const l = lente.getBoundingClientRect();
+    const lx = l.left + l.width / 2 - e.left;
+    const ly = l.top + l.height / 2 - e.top;
+    const izq = t.left - e.left, der = t.right - e.left, arr = t.top - e.top, abj = t.bottom - e.top;
+    const puntos = `${lx - 6},${ly} ${izq},${abj} ${izq},${arr} ${der},${arr} ${der},${abj} ${lx + 6},${ly}`;
+    formas.forEach((f) => f.setAttribute('points', puntos));
+    degradado.setAttribute('x1', lx); degradado.setAttribute('y1', ly);
+    degradado.setAttribute('x2', lx); degradado.setAttribute('y2', abj);
+    // Las motitas, repartidas dentro del haz (entre la lente y la pantalla)
+    motas.forEach((c, i) => {
+      const f = (i * 0.618) % 1;
+      const y = abj + (ly - abj) * (0.1 + 0.85 * ((i * 0.37) % 1));
+      const ancho = (der - izq) * ((ly - y) / (ly - abj));
+      c.setAttribute('cx', (lx + (f - 0.5) * ancho * 0.9).toFixed(1));
+      c.setAttribute('cy', y.toFixed(1));
+    });
+  }
+
+  addEventListener('resize', dibujarHaz);
+  new ResizeObserver(dibujarHaz).observe(tela);
+  dibujarHaz();
+  // Se enciende una sola vez, cuando la pantalla entra en vista
+  new IntersectionObserver((entradas, obs) => {
+    if (!entradas[0].isIntersecting) return;
+    raiz.classList.add('is-encendido');
+    obs.disconnect();
+  }, { threshold: 0.15 }).observe(tela);
+}
+crearProyector(document.getElementById('proyector'));
+
+// =========================================================
 // Construcción de identidad docente AIE: tarjetas compactas que abren
 // un panel de lectura con el texto completo y el botón al desempeño
 // =========================================================

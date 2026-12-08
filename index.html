@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=179">
+  <link rel="stylesheet" href="css/styles.css?v=195">
 </head>
 <body>
 
@@ -512,32 +512,57 @@
       </section>
     </div>
 
-    <div class="dark">
-      <!-- ===================== PROYECCIÓN PROFESIONAL ===================== -->
-      <div class="chapter" id="proyeccion">
-        <section class="block block--dark-head">
-          <div class="chapter-head chapter-head--center fade">
-            <span class="chapter-num">06</span>
-            <h2>Proyección profesional</h2>
+    <!-- ===================== PROYECCIÓN PROFESIONAL =====================
+         Un proyector antiguo proyecta el texto en una pantalla; se enciende al llegar a la sección -->
+    <div class="chapter" id="proyeccion">
+      <section class="block proyeccion">
+        <div class="chapter-head chapter-head--center fade">
+          <span class="chapter-num">06</span>
+          <h2>Proyección profesional</h2>
+        </div>
+        <div class="proyector" id="proyector">
+          <div class="proyector__escena">
+            <svg class="proyector__haz" aria-hidden="true">
+              <defs>
+                <linearGradient id="hazLuz" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#ffd25e" stop-opacity=".9"/>
+                  <stop offset="1" stop-color="#ffe7a3" stop-opacity=".5"/>
+                </linearGradient>
+                <clipPath id="hazRecorte"><polygon class="proyector__haz-forma"/></clipPath>
+              </defs>
+              <polygon class="proyector__haz-forma" fill="url(#hazLuz)"/>
+              <g clip-path="url(#hazRecorte)" class="proyector__polvo"></g>
+            </svg>
+            <div class="proyector__pantalla">
+              <span class="proyector__barra" aria-hidden="true"></span>
+              <div class="proyector__tela" aria-live="polite">
+                <div class="proyector__texto">
+                  <p>Mi deseo de seguir aprendiendo no termina con la finalización del Profesorado de Educación Primaria. Durante los próximos años, me propongo continuar ejerciendo la docencia y complementar mi experiencia en el aula con nuevos espacios de formación académica.</p>
+                  <p>Uno de mis principales objetivos es realizar la <strong>Diplomatura en Enseñanza de la Matemática</strong> en la UCA. Desde chica disfruté mucho de esta área y considero fundamental seguir formándome en su enseñanza, ampliando mis herramientas didácticas para enriquecer mis propuestas de aprendizaje y favorecer el desarrollo del pensamiento matemático de mis alumnos. También deseo continuar mi formación a través de la <strong>Licenciatura en Educación Inclusiva y Efectiva</strong> en la UCA. Me interesa ampliar mi mirada sobre la educación más allá de lo que sucede dentro del aula, profundizando en la investigación educativa, la innovación pedagógica y los desafíos del sistema educativo actual.</p>
+                  <p>Otro campo que me apasiona es el de las <strong>neurociencias y el neurodesarrollo</strong>, porque me entusiasma comprender cómo funciona el cerebro y cómo se construyen los aprendizajes a lo largo de la vida. Considero que profundizar en estos conocimientos puede ayudarme a comprender mejor los procesos de aprendizaje de mis alumnos y orientar mis decisiones pedagógicas. Por eso, me comprometo a mantenerme actualizada sobre los avances científicos en este campo mediante la lectura y la participación en espacios de formación.</p>
+                  <p>En relación con mi práctica docente, uno de mis objetivos es profundizar mi formación en la <strong>evaluación para el aprendizaje</strong>. Durante mi residencia y mi experiencia como maestra, pude reconocer la importancia de diversificar las maneras de recoger evidencias, ya que no todos los alumnos logran comunicar lo que aprendieron de la misma forma. Por eso, me propongo seguir ampliando mis herramientas de evaluación e incorporar nuevas estrategias de retroalimentación y autoevaluación que permitan a mis alumnos reconocer sus avances, comprender sus dificultades y desarrollar progresivamente su autonomía.</p>
+                  <p>Aspiro a conservar durante toda mi vida profesional la curiosidad y el entusiasmo que siento hoy por aprender. Entiendo que seguir formándome no solo responde a un deseo personal, sino también a la responsabilidad que asumo como maestra.</p>
+                </div>
+              </div>
+              <span class="proyector__manija" aria-hidden="true"></span>
+            </div>
+            <svg class="proyector__aparato" viewBox="0 0 200 150" aria-hidden="true">
+              <g class="proyector__rollo" style="transform-origin: 62px 44px"><circle cx="62" cy="44" r="34"/><circle class="proyector__eje" cx="62" cy="44" r="6"/><path d="M62 16 V30 M62 58 V72 M34 44 H48 M76 44 H90 M42 24 L52 34 M72 54 L82 64 M82 24 L72 34 M52 54 L42 64"/></g>
+              <g class="proyector__rollo" style="transform-origin: 138px 50px"><circle cx="138" cy="50" r="28"/><circle class="proyector__eje" cx="138" cy="50" r="5"/><path d="M138 27 V39 M138 61 V73 M115 50 H127 M149 50 H161 M122 34 L130 42 M146 58 L154 66 M154 34 L146 42 M130 58 L122 66"/></g>
+              <path class="proyector__cinta" d="M62 78 Q100 96 138 78"/>
+              <rect class="proyector__cuerpo" x="30" y="84" width="140" height="50" rx="12"/>
+              <rect class="proyector__rejilla" x="44" y="98" width="38" height="22" rx="4"/>
+              <circle class="proyector__perilla" cx="150" cy="109" r="7"/>
+              <rect class="proyector__pata" x="44" y="134" width="14" height="10" rx="3"/>
+              <rect class="proyector__pata" x="142" y="134" width="14" height="10" rx="3"/>
+              <ellipse class="proyector__lente" cx="100" cy="86" rx="15" ry="7"/>
+            </svg>
           </div>
-        </section>
-        <section class="scene" data-scene="words" style="--h: 170vh">
-          <div class="sticky">
-            <p class="big-text" data-words>
-              Mi deseo de seguir aprendiendo no termina con la finalización del Profesorado de Educación Primaria. Durante los próximos años, me propongo continuar ejerciendo la docencia y complementar mi experiencia en el aula con nuevos espacios de formación académica.
-            </p>
-          </div>
-        </section>
-        <section class="block proyeccion">
-          <div class="narrow texto-justificado">
-            <p class="fade">Uno de mis principales objetivos es realizar la <strong>Diplomatura en Enseñanza de la Matemática</strong> en la UCA. Desde chica disfruté mucho de esta área y considero fundamental seguir formándome en su enseñanza, ampliando mis herramientas didácticas para enriquecer mis propuestas de aprendizaje y favorecer el desarrollo del pensamiento matemático de mis alumnos. También deseo continuar mi formación a través de la <strong>Licenciatura en Educación Inclusiva y Efectiva</strong> en la UCA. Me interesa ampliar mi mirada sobre la educación más allá de lo que sucede dentro del aula, profundizando en la investigación educativa, la innovación pedagógica y los desafíos del sistema educativo actual.</p>
-            <p class="fade">Otro campo que me apasiona es el de las <strong>neurociencias y el neurodesarrollo</strong>, porque me entusiasma comprender cómo funciona el cerebro y cómo se construyen los aprendizajes a lo largo de la vida. Considero que profundizar en estos conocimientos puede ayudarme a comprender mejor los procesos de aprendizaje de mis alumnos y orientar mis decisiones pedagógicas. Por eso, me comprometo a mantenerme actualizada sobre los avances científicos en este campo mediante la lectura y la participación en espacios de formación.</p>
-            <p class="fade">En relación con mi práctica docente, uno de mis objetivos es profundizar mi formación en la <strong>evaluación para el aprendizaje</strong>. Durante mi residencia y mi experiencia como maestra, pude reconocer la importancia de diversificar las maneras de recoger evidencias, ya que no todos los alumnos logran comunicar lo que aprendieron de la misma forma. Por eso, me propongo seguir ampliando mis herramientas de evaluación e incorporar nuevas estrategias de retroalimentación y autoevaluación que permitan a mis alumnos reconocer sus avances, comprender sus dificultades y desarrollar progresivamente su autonomía.</p>
-            <p class="fade">Aspiro a conservar durante toda mi vida profesional la curiosidad y el entusiasmo que siento hoy por aprender. Entiendo que seguir formándome no solo responde a un deseo personal, sino también a la responsabilidad que asumo como maestra.</p>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
+    </div>
 
+    <div class="dark">
       <!-- ===================== AUTOEVALUACIÓN ===================== -->
       <div class="chapter" id="autoevaluacion">
         <section class="block block--dark-alt">
@@ -578,8 +603,8 @@
 
   </main>
 
-  <script src="js/datos.js?v=179"></script>
-  <script src="js/comun.js?v=179"></script>
-  <script src="js/main.js?v=179"></script>
+  <script src="js/datos.js?v=195"></script>
+  <script src="js/comun.js?v=195"></script>
+  <script src="js/main.js?v=195"></script>
 </body>
 </html>
