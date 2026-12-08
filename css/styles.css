@@ -1031,13 +1031,40 @@ html:has(.lector[open]) { overflow: hidden; }
 .stack__card h3 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
 .stack__card p { color: #a1a1a6; font-size: 1.15rem; max-width: 560px; }
 
-.thanks { min-height: 50vh; display: grid; place-content: center; text-align: center; padding: 0 var(--gutter); }
-.thanks__title { font-size: clamp(4rem, 16vw, 12rem); font-weight: 900; }
+/* Gracias: cierre claro con un degradé lila y un corazón dibujado */
+.thanks {
+  min-height: 62vh; display: grid; place-content: center; justify-items: center; text-align: center;
+  padding: 10vh var(--gutter);
+  background:
+    radial-gradient(60% 70% at 50% 55%, color-mix(in srgb, var(--destacado) 16%, #fff) 0%, transparent 70%),
+    linear-gradient(180deg, #fff 0%, color-mix(in srgb, var(--destacado) 10%, #fff) 100%);
+}
+.thanks__title {
+  font-size: clamp(4rem, 16vw, 12rem); font-weight: 900; line-height: 1; padding-bottom: .08em;
+  background: linear-gradient(120deg, var(--ink) 20%, var(--destacado) 75%, #b39dff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.thanks__corazon { height: clamp(56px, 8vw, 84px); margin: 0 auto 1rem; }
+.thanks__corazon .garabato__acento path { stroke-width: 3; transition-delay: .2s; }
 .footer {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem;
   padding: 2rem var(--gutter); font-size: .85rem; color: #6e6e73;
   border-top: 1px solid var(--dark-2);
 }
+/* Autoevaluación: solo texto */
+.autoevaluacion p { color: color-mix(in srgb, var(--ink) 85%, #fff); font-size: 1.1rem; line-height: 1.75; }
+.autoevaluacion p + p { margin-top: 1.2rem; }
+.autoevaluacion strong { color: var(--ink); }
+/* Bibliografía: fichas en dos columnas */
+.biblio__lista {
+  list-style: none; max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: .9rem;
+}
+.biblio__lista li {
+  background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--destacado);
+  border-radius: 10px; padding: .9rem 1.1rem; font-size: .98rem; line-height: 1.55; color: var(--ink-2);
+}
+.biblio__lista em { color: var(--ink); }
 
 /* Presentación / 2do ciclo: foto y texto */
 .intro__photo { position: relative; }
@@ -1548,3 +1575,5 @@ html:has(.lector[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .carta-hoja__giro > .letter { transition: none; }
 }
+.biblio__lista a { color: var(--destacado); word-break: break-all; }
+.biblio__lista a:hover { text-decoration: underline; }

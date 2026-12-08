@@ -1061,7 +1061,7 @@ function update() {
 
   const max = document.documentElement.scrollHeight - vh;
   progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-  bar.classList.toggle('is-dark', dark.getBoundingClientRect().top < 40);
+  if (dark) bar.classList.toggle('is-dark', dark.getBoundingClientRect().top < 40);
 }
 
 function requestUpdate() {
