@@ -36,8 +36,22 @@ function armarPlanificacion(seccion, P) {
   const plan = seccion.querySelector('.plan');
   // Recuadro con áreas y ejes (arriba de las dos vistas)
   seccion.querySelector('.plan-meta').innerHTML = `
-    <div><span class="plan-meta__label">Áreas</span>${P.areas.map((a) => `<span class="chip">${tx(a)}</span>`).join('')}</div>
-    <div><span class="plan-meta__label">Ejes</span>${P.ejes.map((e) => `<span class="chip chip--soft">${tx(e)}</span>`).join('')}</div>`;
+    <div><span class="plan-meta__label">${P.areas.length > 1 ? 'Áreas' : 'Área'}</span>${P.areas.map((a) => `<span class="chip">${tx(a)}</span>`).join('')}</div>
+    <div><span class="plan-meta__label">${P.ejes.length > 1 ? 'Ejes' : 'Eje'}</span>${P.ejes.map((e) => `<span class="chip chip--soft">${tx(e)}</span>`).join('')}</div>`;
+
+  // Filas del cuadro (cada ciclo puede elegir el orden con "ordenCuadro" en datos.js)
+  const filasCuadro = {
+    contenidos: `
+            <tr><th scope="row">Contenidos</th><td><ul>${P.contenidos.map((c) => `<li>${tx(c)}</li>`).join('')}</ul></td></tr>`,
+    capacidades: `
+            <tr><th scope="row">Capacidades</th><td><ul class="plan-table__capacidades">${P.capacidades.map((c) => `<li><img class="capacidad-icono" src="${esc(c.icono)}" alt="" width="58" height="50"><span><strong>${tx(c.nombre)}:</strong> ${tx(c.descripcion)}</span></li>`).join('')}</ul></td></tr>`,
+    objetivos: `
+            <tr><th scope="row">Objetivos</th><td><ol>${P.objetivos.map((o) => `<li>${tx(o)}</li>`).join('')}</ol></td></tr>`,
+    hilo: `
+            <tr><th scope="row">Hilo Conductor</th><td>${tx(P.hiloConductor)}</td></tr>`,
+    recorte: `
+            <tr><th scope="row">Recorte Didáctico</th><td>${tx(P.recorte)}</td></tr>`,
+  };
 
   plan.innerHTML = `
     <div class="plan__view" data-view="cards">
@@ -78,15 +92,10 @@ function armarPlanificacion(seccion, P) {
       <div class="plan-table-wrap">
         <table class="plan-table">
           <caption>
-            <span><strong>Áreas:</strong> ${tx(P.areas.join(', '))}</span>
-            <span><strong>Ejes:</strong> ${tx(P.ejes.join('; '))}</span>
+            <span><strong>${P.areas.length > 1 ? 'Áreas' : 'Área'}:</strong> ${tx(P.areas.join(', '))}</span>
+            <span><strong>${P.ejes.length > 1 ? 'Ejes' : 'Eje'}:</strong> ${tx(P.ejes.join('; '))}</span>
           </caption>
-          <tbody>
-            <tr><th scope="row">Contenidos</th><td><ul>${P.contenidos.map((c) => `<li>${tx(c)}</li>`).join('')}</ul></td></tr>
-            <tr><th scope="row">Capacidades</th><td><ul class="plan-table__capacidades">${P.capacidades.map((c) => `<li><img class="capacidad-icono" src="${esc(c.icono)}" alt="" width="58" height="50"><span><strong>${tx(c.nombre)}:</strong> ${tx(c.descripcion)}</span></li>`).join('')}</ul></td></tr>
-            <tr><th scope="row">Objetivos</th><td><ol>${P.objetivos.map((o) => `<li>${tx(o)}</li>`).join('')}</ol></td></tr>
-            <tr><th scope="row">Hilo Conductor</th><td>${tx(P.hiloConductor)}</td></tr>
-            <tr><th scope="row">Recorte Didáctico</th><td>${tx(P.recorte)}</td></tr>
+          <tbody>${(P.ordenCuadro || ['contenidos', 'capacidades', 'objetivos', 'hilo', 'recorte']).map((f) => filasCuadro[f]).join('')}
           </tbody>
         </table>
       </div>
@@ -307,6 +316,7 @@ function crearMontana(raiz, paradas) {
           <p class="montana__paso"></p>
           <h4 class="montana__titulo"></h4>
           <p class="montana__texto"></p>
+          <button class="montana__huella" type="button" hidden>Mirá esta huella <span aria-hidden="true">↓</span></button>
           <div class="montana__puntos">
             ${paradas.map((t, i) => `<button type="button" data-i="${i}" style="--c:${colorEtapa(t)}" aria-label="Ir a la parada ${i + 1}: ${esc(t.titulo)}"></button>`).join('')}
           </div>
@@ -347,6 +357,7 @@ function crearMontana(raiz, paradas) {
   const etiqueta = raiz.querySelector('.montana__paso');
   const tarjeta = raiz.querySelector('.montana__tarjeta');
   const puntos = [...raiz.querySelectorAll('.montana__puntos button')];
+  const huella = raiz.querySelector('.montana__huella');
 
   let actual = 0;      // dónde está dibujado el grupo (0..1 del sendero)
   let objetivo = 0;    // hacia dónde va, según el scroll
@@ -361,7 +372,8 @@ function crearMontana(raiz, paradas) {
       etiqueta.textContent = paradas[i].etapa ? fases[paradas[i].etapa - 1] : `Parada ${i + 1} de ${n}`;
       titulo.innerHTML = `<span>${esc(paradas[i].titulo)}</span>`;
       tarjeta.style.setProperty('--c', colorEtapa(paradas[i]));
-      texto.textContent = paradas[i].texto;
+      texto.innerHTML = conNegritas(paradas[i].texto);
+      huella.hidden = !paradas[i].diapo;
       tarjeta.classList.remove('is-cambiando');
     };
     puntos.forEach((b, k) => b.classList.toggle('is-actual', k === i));
@@ -422,6 +434,8 @@ function crearMontana(raiz, paradas) {
     window.scrollTo({ top: y, behavior: sinAnimaciones ? 'auto' : 'smooth' });
   }
   puntos.forEach((b) => b.addEventListener('click', () => irAParada(Number(b.dataset.i))));
+  // Lleva a las huellas de aprendizaje (el Canva de abajo) abierto en la diapositiva de esta parada
+  huella.addEventListener('click', () => mostrarHuella(paradas[parada].diapo));
 
   addEventListener('scroll', actualizar, { passive: true });
   addEventListener('resize', () => { centrar(); actualizar(); });
@@ -509,7 +523,7 @@ function abrirLector(a, i) {
         ${a.subtitulo ? `<p class="lector__subtitulo">${esc(a.subtitulo)}</p>` : ''}
         ${a.evidencia ? `<p class="lector__evidencia">${esc(a.evidencia)}</p>` : ''}
         <div class="lector__texto">
-          ${[].concat(a.texto || []).map((t) => `<p>${esc(t)}</p>`).join('')}
+          ${[].concat(a.texto || []).map((t) => `<p>${conNegritas(t)}</p>`).join('')}
         </div>
         <div class="lector__acciones">${botonDesempeno(a)}</div>
       </article>
@@ -670,6 +684,14 @@ if (!linkVideo) {
   videoEl.innerHTML = `<div class="video__pantalla"><video src="${esc(linkVideo)}" controls preload="metadata"></video></div>`;
 }
 // Aviso temporal arriba del video (por ejemplo, mientras se muestra el Canva)
+// Abre el Canva de huellas en una diapositiva y baja hasta él (lo usan las paradas de la montaña)
+function mostrarHuella(diapo) {
+  const iframe = videoEl.querySelector('iframe');
+  const base = videoEmbebido(linkVideo);
+  if (iframe && base && /canva\.com/.test(base)) iframe.src = `${base}&diapo=${diapo}#${diapo}`;
+  videoEl.scrollIntoView({ behavior: sinAnimaciones ? 'auto' : 'smooth', block: 'center' });
+}
+
 if (linkVideo && primerCiclo.avisoVideo) {
   videoEl.insertAdjacentHTML('beforebegin', `<p class="video__temporal"><span aria-hidden="true">⏳</span> ${esc(primerCiclo.avisoVideo)}</p>`);
 }

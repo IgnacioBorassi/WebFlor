@@ -1285,3 +1285,24 @@ html:has(.lector[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .m-nube, .is-caminando .m-cuerpo { animation: none; }
 }
+
+/* Carta: la pregunta que la guía, debajo del título */
+.carta__pregunta {
+  max-width: 34ch; margin: .9rem auto 0; text-align: center;
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 700; line-height: 1.3; color: var(--ink-2);
+}
+
+/* Proyección profesional: el resto del texto, sobre fondo oscuro */
+.proyeccion { padding-top: 0; }
+.proyeccion .narrow p:not(.lead) { color: color-mix(in srgb, var(--dark-ink) 78%, transparent); margin-bottom: 1.2rem; }
+.proyeccion strong { color: var(--dark-ink); font-weight: 800; }
+
+/* Montaña: botón que lleva a la diapositiva de las huellas de esa parada */
+.montana__huella {
+  display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.1rem; padding: .55rem 1rem;
+  border: 2px solid var(--c, var(--destacado)); border-radius: 999px; background: transparent; cursor: pointer;
+  font: inherit; font-size: .9rem; font-weight: 800; color: color-mix(in srgb, var(--c, var(--destacado)) 70%, #2b2140);
+  transition: background .2s, color .2s;
+}
+.montana__huella:hover { background: var(--c, var(--destacado)); color: #fff; }
+.montana__huella[hidden] { display: none; }

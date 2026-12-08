@@ -5,6 +5,8 @@ const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const range = (p, a, b) => clamp((p - a) / (b - a));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Como esc, pero lo que en datos.js va entre **dobles asteriscos** sale en negrita (como en el doc)
+const conNegritas = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
 // Fases de la trayectoria y su color (--fase-1, --fase-2, ...)
 const fases = [...new Set(trayectoria.map((t) => t.fase))];
