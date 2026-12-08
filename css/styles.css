@@ -1064,7 +1064,7 @@ html:has(.lector[open]) { overflow: hidden; }
   background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--destacado);
   border-radius: 10px; padding: .9rem 1.1rem; font-size: .98rem; line-height: 1.55; color: var(--ink-2);
 }
-.biblio__lista em { color: var(--ink); }
+.biblio__lista em, .biblio__lista a { color: inherit; font: inherit; font-style: italic; }
 
 /* Presentación / 2do ciclo: foto y texto */
 .intro__photo { position: relative; }
@@ -1575,5 +1575,5 @@ html:has(.lector[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .carta-hoja__giro > .letter { transition: none; }
 }
-.biblio__lista a { color: var(--destacado); word-break: break-all; }
+.biblio__lista a { font-style: normal; text-decoration: none; word-break: break-all; }
 .biblio__lista a:hover { text-decoration: underline; }
