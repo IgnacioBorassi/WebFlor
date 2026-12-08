@@ -383,7 +383,8 @@ p + p { margin-top: 1em; }
 /* La línea "se dibuja" de arriba hacia abajo al aparecer */
 .conector.fade { opacity: 1; transform: scaleY(0); transform-origin: top; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
 .conector.fade.is-visible { transform: none; }
-.escuela-block { padding-top: 4vh; }
+/* Distinto de "Mi residencia" (blanco) y del 1er ciclo (gris) que vienen antes y después */
+.escuela-block { background: color-mix(in srgb, var(--destacado) 6%, #fff); }
 
 /* Objetivos institucionales: tres citas unidas por una línea */
 .objetivos { max-width: 1100px; margin: 8vh auto 0; }
